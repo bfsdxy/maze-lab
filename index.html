@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0d0b">
+  <meta name="description" content="Maze Lab —— 迷宫寻路可视化实验室。随机生成迷宫，用 BFS、DFS、A* 三种算法自动找路，动画展示搜索过程并对比效率。">
+  <title>Maze Lab · 迷宫寻路可视化实验室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23d8ff4f'/%3E%3Cpath d='M10 9v22h11V20h8V9' fill='none' stroke='%230a0d0b' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='29' cy='30' r='3.2' fill='%230a0d0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Maze Lab 首页">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#d8ff4f"></rect>
+          <path d="M10 9v22h11V20h8V9" fill="none" stroke="#0a0d0b" stroke-width="3" stroke-linejoin="round"></path>
+          <circle cx="29" cy="30" r="3.2" fill="#0a0d0b"></circle>
+        </svg>
+        <span class="brand-type">MAZE<span class="brand-slash">/</span>LAB</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#lab"><span>01</span>实验台</a>
+        <a href="#notes"><span>02</span>算法手记</a>
+        <a href="#about"><span>03</span>关于作品</a>
+      </nav>
+
+      <div class="header-meta">
+        <span class="status-light" aria-hidden="true"></span>
+        个人项目 · 寻路可视化
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <section class="hero wrap" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span>ALGORITHM PLAYGROUND <i>/</i> 2026</p>
+        <h1 id="heroTitle">看见算法，<br><em>走出</em>迷宫<span class="title-dot">。</span></h1>
+        <p class="hero-lead">一座随机生成的迷宫，三种搜索策略。把 BFS 的队列、DFS 的栈、A* 的优先队列，变成肉眼可见的搜索轨迹。</p>
+        <div class="hero-cta">
+          <a class="button button-primary" href="#lab">
+            进入实验台
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+          <button class="button button-quiet" id="heroRaceBtn" type="button">
+            三算法同场竞速
+            <span class="button-race-badge">3×</span>
+          </button>
+        </div>
+        <ul class="hero-facts">
+          <li><strong>03</strong><span>种寻路算法</span></li>
+          <li><strong>25×25</strong><span>最大迷宫网格</span></li>
+          <li><strong>0</strong><span>外部依赖</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-console" aria-hidden="true">
+        <div class="hero-console-top">
+          <span>SEARCH SIGNALS</span>
+          <span class="hero-console-live"><i></i>SAME MAZE</span>
+        </div>
+
+        <div class="signal-row bfs">
+          <span class="signal-index">01</span>
+          <div class="signal-copy">
+            <div class="signal-name">BFS</div>
+            <div class="signal-sub">队列 · QUEUE</div>
+          </div>
+          <svg class="signal-graphic" viewBox="0 0 180 64" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+              <path d="M16 32h18"></path>
+              <path d="M35 32V18h15"></path>
+              <path d="M35 32v14h15"></path>
+              <path d="M55 8h14v48H55"></path>
+              <path d="M73 18h12v28H73"></path>
+              <path d="M89 8h14v48H89"></path>
+              <path d="M107 22h12v20h-12"></path>
+              <path d="M123 14h14v36h-14"></path>
+              <path d="M141 26h10v12h-10"></path>
+            </g>
+            <circle cx="16" cy="32" r="3" fill="currentColor"></circle>
+            <circle cx="155" cy="32" r="4" fill="currentColor" opacity="0.5"></circle>
+          </svg>
+        </div>
+
+        <div class="signal-row dfs">
+          <span class="signal-index">02</span>
+          <div class="signal-copy">
+            <div class="signal-name">DFS</div>
+            <div class="signal-sub">栈 · STACK</div>
+          </div>
+          <svg class="signal-graphic" viewBox="0 0 180 64" fill="none" aria-hidden="true">
+            <path d="M12 12h28v20h22V8h24v42h20V18h22v28h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"></path>
+            <path d="M150 34h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 4" opacity="0.5"></path>
+            <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+          </svg>
+        </div>
+
+        <div class="signal-row astar">
+          <span class="signal-index">03</span>
+          <div class="signal-copy">
+            <div class="signal-name">A*</div>
+            <div class="signal-sub">优先队列 · MIN-HEAP</div>
+          </div>
+          <svg class="signal-graphic" viewBox="0 0 180 64" fill="none" aria-hidden="true">
+            <g opacity="0.22" stroke="currentColor">
+              <path d="M112 10v44"></path>
+              <path d="M80 32h64"></path>
+            </g>
+            <circle cx="112" cy="32" r="19" stroke="currentColor" stroke-width="1.5" opacity="0.4"></circle>
+            <circle cx="112" cy="32" r="7" fill="currentColor" opacity="0.9"></circle>
+            <path d="M12 32h62" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 5" opacity="0.85"></path>
+            <circle cx="12" cy="32" r="3" fill="currentColor"></circle>
+          </svg>
+        </div>
+
+        <div class="hero-console-bottom">
+          <span>同一座迷宫</span>
+          <span>三种搜索策略</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section lab" id="lab" aria-labelledby="labTitle">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="section-heading-copy">
+            <p class="section-kicker"><span>01</span> LAB / 实验台</p>
+            <h2 id="labTitle">同一座迷宫，<em>三种走法。</em></h2>
+          </div>
+          <p class="section-desc">选择算法立即运行，观察搜索如何蔓延；或点「同场竞速」，把三者放进同一帧里比较。</p>
+        </div>
+
+        <div class="lab-console" id="labConsole" data-algo="bfs">
+          <div class="console-bar">
+            <div class="console-state">
+              <span class="console-light" aria-hidden="true"></span>
+              <span id="consoleState">READY</span>
+              <span class="console-sep">·</span>
+              <span id="mazeSizeLabel">25 × 25</span>
+            </div>
+
+            <div class="console-tools">
+              <span class="console-tool-label">SIZE</span>
+              <div class="size-switch" role="group" aria-label="迷宫尺寸">
+                <button type="button" data-size="15">15</button>
+                <button type="button" data-size="21">21</button>
+                <button type="button" data-size="25" class="is-active" aria-pressed="true">25</button>
+              </div>
+              <button class="console-button" id="generateBtn" type="button">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v4h-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                生成迷宫
+              </button>
+              <button class="console-button is-edit-toggle" id="editBtn" type="button">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.6 10.6 4l1.8 1.8L4.8 13.4H3v-1.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path><path d="M9.4 5.2l1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path></svg>
+                <span id="editBtnLabel">手动编辑</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="console-body">
+            <aside class="panel controls-panel" aria-label="搜索控制">
+              <p class="panel-kicker">RUNNER</p>
+              <h3 class="panel-title">选择算法</h3>
+
+              <div class="algo-list">
+                <button class="algo-card is-active" data-algo="bfs" type="button" aria-label="运行 BFS 广度优先搜索">
+                  <span class="algo-head">
+                    <span class="algo-name">BFS</span>
+                    <span class="algo-run">RUN <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                  </span>
+                  <span class="algo-cn">广度优先搜索</span>
+                  <span class="algo-ds"><i></i>队列 · FIFO</span>
+                </button>
+
+                <button class="algo-card" data-algo="dfs" type="button" aria-label="运行 DFS 深度优先搜索">
+                  <span class="algo-head">
+                    <span class="algo-name">DFS</span>
+                    <span class="algo-run">RUN <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                  </span>
+                  <span class="algo-cn">深度优先搜索</span>
+                  <span class="algo-ds"><i></i>栈 · LIFO</span>
+                </button>
+
+                <button class="algo-card" data-algo="astar" type="button" aria-label="运行 A* 启发式搜索">
+                  <span class="algo-head">
+                    <span class="algo-name">A*</span>
+                    <span class="algo-run">RUN <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                  </span>
+                  <span class="algo-cn">启发式搜索</span>
+                  <span class="algo-ds"><i></i>优先队列 · MIN-HEAP</span>
+                </button>
+              </div>
+
+              <div class="speed-block">
+                <div class="speed-head">
+                  <label for="speed">动画速度</label>
+                  <output id="speedValue" for="speed">56</output>
+                </div>
+                <input id="speed" type="range" min="1" max="100" value="56" step="1" aria-describedby="speedScale">
+                <div class="speed-scale" id="speedScale"><span>慢</span><span>快</span></div>
+              </div>
+
+              <div class="playback-row">
+                <button class="button button-dark" id="pauseBtn" type="button" disabled>
+                  <span id="pauseBtnLabel">暂停</span>
+                </button>
+                <button class="button button-dark" id="resetBtn" type="button">重置本轮</button>
+              </div>
+
+              <button class="button button-race" id="raceBtn" type="button">
+                三算法同场竞速
+                <span class="button-race-badge">3×</span>
+              </button>
+
+              <p class="control-note">点击算法卡片立即运行；按 <kbd>空格</kbd> 暂停 / 继续。所有计算都在本地完成。</p>
+            </aside>
+
+            <div class="stage-wrap">
+              <div class="stage">
+                <div class="stage-hud">
+                  <span class="stage-badge" id="activeAlgoBadge">BFS / QUEUE</span>
+                  <span class="stage-status" id="stageStatus" data-state="ready">
+                    <i></i><span id="stageStatusText">READY</span>
+                  </span>
+                </div>
+
+                <div class="canvas-shell" id="canvasShell" data-tool="wall">
+                  <canvas id="mazeCanvas" aria-label="迷宫画布"></canvas>
+                  <div class="edit-tip" id="editTip" hidden>编辑模式 · 在画布上拖动绘制</div>
+                  <div class="pause-overlay" id="pauseOverlay" hidden>
+                    <button id="resumeBtn" type="button">
+                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5-7-4.5Z" fill="currentColor"></path></svg>
+                      继续
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stage-under">
+                <div class="legend" aria-label="图例">
+                  <span class="legend-item"><i class="swatch wall"></i>墙</span>
+                  <span class="legend-item"><i class="swatch floor"></i>通路</span>
+                  <span class="legend-item"><i class="swatch visited"></i>已搜索</span>
+                  <span class="legend-item"><i class="swatch path"></i>路径</span>
+                  <span class="legend-item"><i class="swatch start"></i>起点</span>
+                  <span class="legend-item"><i class="swatch end"></i>终点</span>
+                </div>
+
+                <div class="progress-meta">
+                  <span id="stageHint">点击左侧算法卡片开始搜索</span>
+                  <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <i id="progressFill"></i>
+                </div>
+              </div>
+
+              <div class="edit-bar" id="editBar" hidden>
+                <span class="edit-bar-label">EDIT</span>
+                <div class="edit-tools" role="group" aria-label="编辑工具">
+                  <button type="button" data-tool="wall" class="is-active" aria-pressed="true">画墙</button>
+                  <button type="button" data-tool="erase" aria-pressed="false">擦除</button>
+                  <button type="button" data-tool="start" aria-pressed="false">移起点</button>
+                  <button type="button" data-tool="end" aria-pressed="false">移终点</button>
+                </div>
+                <button class="edit-action" id="clearWallsBtn" type="button">清空墙体</button>
+                <button class="edit-done" id="applyEditBtn" type="button">完成编辑</button>
+              </div>
+            </div>
+
+            <aside class="panel result-panel" id="resultPanel" aria-label="结果与对比">
+              <div class="panel-heading">
+                <p class="panel-kicker">OBSERVATION</p>
+                <span class="result-state" id="resultState" data-state="idle">等待运行</span>
+              </div>
+
+              <div class="current-result">
+                <div class="current-head">
+                  <span class="current-dot" id="currentDot"></span>
+                  <div class="current-name">
+                    <h3 id="currentAlgo">BFS</h3>
+                    <p id="currentDesc">广度优先搜索 · 队列</p>
+                  </div>
+                </div>
+
+                <div class="primary-metric">
+                  <span class="metric-label">访问节点数</span>
+                  <div class="metric-value"><span id="statVisited">—</span><small>格</small></div>
+                </div>
+
+                <div class="metric-grid">
+                  <div class="metric-cell">
+                    <span>路径长度</span>
+                    <strong id="statPath">—</strong>
+                    <small>步</small>
+                  </div>
+                  <div class="metric-cell">
+                    <span>计算耗时</span>
+                    <strong id="statTime">—</strong>
+                    <small>ms</small>
+                  </div>
+                </div>
+
+                <p class="result-caption" id="resultCaption">点击左侧的算法卡片，开始第一次搜索。</p>
+              </div>
+
+              <div class="comparison">
+                <div class="comparison-head">
+                  <h3>效率对照</h3>
+                  <span>访问节点 · 越少越好</span>
+                </div>
+
+                <div class="compare-list">
+                  <div class="compare-row" data-compare="bfs">
+                    <div class="compare-meta">
+                      <span class="compare-name"><i></i>BFS</span>
+                      <span class="compare-path">路径 —</span>
+                      <strong class="compare-value">—</strong>
+                    </div>
+                    <div class="compare-track"><span class="compare-bar"></span></div>
+                  </div>
+                  <div class="compare-row" data-compare="dfs">
+                    <div class="compare-meta">
+                      <span class="compare-name"><i></i>DFS</span>
+                      <span class="compare-path">路径 —</span>
+                      <strong class="compare-value">—</strong>
+                    </div>
+                    <div class="compare-track"><span class="compare-bar"></span></div>
+                  </div>
+                  <div class="compare-row" data-compare="astar">
+                    <div class="compare-meta">
+                      <span class="compare-name"><i></i>A*</span>
+                      <span class="compare-path">路径 —</span>
+                      <strong class="compare-value">—</strong>
+                    </div>
+                    <div class="compare-track"><span class="compare-bar"></span></div>
+                  </div>
+                </div>
+
+                <p class="insight" id="insightText">运行多个算法后，这里会给出对比结论。</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section notes" id="notes" aria-labelledby="notesTitle">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="section-heading-copy">
+            <p class="section-kicker"><span>02</span> FIELD NOTES / 算法手记</p>
+            <h2 id="notesTitle">三条路线，<em>三种数据结构。</em></h2>
+          </div>
+          <p class="section-desc">同一个寻路问题，因为数据结构和扩展策略不同，搜索的“足迹”也完全不同。</p>
+        </div>
+
+        <div class="note-grid">
+          <article class="note-card bfs">
+            <div class="note-top">
+              <span class="note-number">01</span>
+              <span class="note-badge">SHORTEST PATH</span>
+            </div>
+            <h3><span class="note-letter">BFS</span> 广度优先</h3>
+            <p class="note-desc">从起点出发，像水波一样一层层向外扩散。在无权网格中，第一次到达终点的路径，步数一定最少。</p>
+            <div class="note-ds">
+              <span class="note-ds-label">数据结构</span>
+              <strong>队列 QUEUE</strong>
+              <code>FIFO · enqueue → dequeue</code>
+            </div>
+            <footer class="note-foot">
+              <span>时间 O(V + E)</span>
+              <span>空间 O(V)</span>
+            </footer>
+          </article>
+
+          <article class="note-card dfs">
+            <div class="note-top">
+              <span class="note-number">02</span>
+              <span class="note-badge">ANY PATH</span>
+            </div>
+            <h3><span class="note-letter">DFS</span> 深度优先</h3>
+            <p class="note-desc">沿着一条路不断深入，走不通再退回上一个岔口。它能找到路径，但不承诺路径最短。</p>
+            <div class="note-ds">
+              <span class="note-ds-label">数据结构</span>
+              <strong>栈 STACK</strong>
+              <code>LIFO · push → pop</code>
+            </div>
+            <footer class="note-foot">
+              <span>时间 O(V + E)</span>
+              <span>空间 O(V)</span>
+            </footer>
+          </article>
+
+          <article class="note-card astar">
+            <div class="note-top">
+              <span class="note-number">03</span>
+              <span class="note-badge">HEURISTIC</span>
+            </div>
+            <h3><span class="note-letter">A*</span> 启发式</h3>
+            <p class="note-desc">在代价 g 上再加一个估计 h：离终点还有多远。优先队列每次取出 f = g + h 最小的节点，让搜索更有的放矢。</p>
+            <div class="note-ds">
+              <span class="note-ds-label">数据结构</span>
+              <strong>优先队列 MIN-HEAP</strong>
+              <code>extract-min by f = g + h</code>
+            </div>
+            <footer class="note-foot">
+              <span>时间 O(E log V)</span>
+              <span>启发式 曼哈顿距离</span>
+            </footer>
+          </article>
+        </div>
+
+        <div class="notes-quote">
+          <span class="quote-sign" aria-hidden="true">“</span>
+          <p>BFS 找最短，DFS 找得到，<strong>A* 找得聪明。</strong></p>
+          <span class="quote-note">前提：起点与终点必须连通。</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="about">
+    <div class="wrap footer-inner">
+      <a class="brand footer-brand" href="#top" aria-label="回到首页">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="10" fill="#d8ff4f"></rect>
+          <path d="M10 9v22h11V20h8V9" fill="none" stroke="#0a0d0b" stroke-width="3" stroke-linejoin="round"></path>
+          <circle cx="29" cy="30" r="3.2" fill="#0a0d0b"></circle>
+        </svg>
+        <span class="brand-type">MAZE<span class="brand-slash">/</span>LAB</span>
+      </a>
+
+      <div class="footer-desc">
+        <strong>迷宫寻路可视化实验室</strong>
+        <p>用原生 HTML、CSS、JavaScript 从零实现，没有框架，也没有外部依赖。</p>
+      </div>
+
+      <div class="footer-meta">
+        <span>个人项目 · 寻路可视化</span>
+        <span>2026</span>
+        <a href="https://bfsdxy.github.io/">个人主页 ↗</a>
+        <a href="#top">回到顶部 ↑</a>
+      </div>
+    </div>
+    <div class="wrap footer-base">
+      <span>MAZE / LAB</span>
+      <span>A PERSONAL PROJECT · 2026</span>
+    </div>
+  </footer>
+
+  <div class="race-modal" id="raceModal" hidden>
+    <section class="race-dialog" id="raceDialog" role="dialog" aria-modal="true" aria-labelledby="raceTitle" aria-describedby="raceDesc">
+      <button class="race-close" id="raceCloseBtn" type="button" aria-label="关闭同场竞速">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+      </button>
+
+      <header class="race-head">
+        <div class="race-head-copy">
+          <p class="race-kicker"><span></span>COMPARE MODE / 同场竞速</p>
+          <h2 id="raceTitle">三种算法，一次出发。</h2>
+          <p id="raceDesc">同一座迷宫、同一速度。看谁先结束搜索，各自又付出了多少访问节点。</p>
+        </div>
+        <div class="race-head-side">
+          <div class="race-chips">
+            <span id="raceSizeLabel">25 × 25</span>
+            <span>同步动画</span>
+          </div>
+          <button class="button button-dark" id="raceReplayBtn" type="button">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v4h-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            重新开始
+          </button>
+        </div>
+      </header>
+
+      <div class="race-grid">
+        <article class="race-card" data-race="bfs">
+          <header class="race-card-head">
+            <div class="race-card-title">
+              <span class="race-index">01</span>
+              <h3>BFS</h3>
+              <span class="race-ds">队列</span>
+            </div>
+            <span class="race-state">SEARCHING</span>
+          </header>
+          <div class="race-canvas-wrap">
+            <canvas class="race-canvas" aria-label="BFS 迷宫搜索动画"></canvas>
+          </div>
+          <dl class="race-stats">
+            <div><dt>访问节点</dt><dd><span class="race-nodes">0</span></dd></div>
+            <div><dt>路径长度</dt><dd><span class="race-path">—</span></dd></div>
+            <div><dt>计算耗时</dt><dd><span class="race-time">—</span><small>ms</small></dd></div>
+          </dl>
+        </article>
+
+        <article class="race-card" data-race="dfs">
+          <header class="race-card-head">
+            <div class="race-card-title">
+              <span class="race-index">02</span>
+              <h3>DFS</h3>
+              <span class="race-ds">栈</span>
+            </div>
+            <span class="race-state">SEARCHING</span>
+          </header>
+          <div class="race-canvas-wrap">
+            <canvas class="race-canvas" aria-label="DFS 迷宫搜索动画"></canvas>
+          </div>
+          <dl class="race-stats">
+            <div><dt>访问节点</dt><dd><span class="race-nodes">0</span></dd></div>
+            <div><dt>路径长度</dt><dd><span class="race-path">—</span></dd></div>
+            <div><dt>计算耗时</dt><dd><span class="race-time">—</span><small>ms</small></dd></div>
+          </dl>
+        </article>
+
+        <article class="race-card" data-race="astar">
+          <header class="race-card-head">
+            <div class="race-card-title">
+              <span class="race-index">03</span>
+              <h3>A*</h3>
+              <span class="race-ds">优先队列</span>
+            </div>
+            <span class="race-state">SEARCHING</span>
+          </header>
+          <div class="race-canvas-wrap">
+            <canvas class="race-canvas" aria-label="A* 迷宫搜索动画"></canvas>
+          </div>
+          <dl class="race-stats">
+            <div><dt>访问节点</dt><dd><span class="race-nodes">0</span></dd></div>
+            <div><dt>路径长度</dt><dd><span class="race-path">—</span></dd></div>
+            <div><dt>计算耗时</dt><dd><span class="race-time">—</span><small>ms</small></dd></div>
+          </dl>
+        </article>
+      </div>
+
+      <footer class="race-foot">
+        <span class="race-verdict" id="raceVerdict" aria-live="polite">准备出发…</span>
+        <span class="race-foot-note">三块画布按同样的「每帧扩展节点数」推进</span>
+      </footer>
+    </section>
+  </div>
+
+  <noscript>
+    <div class="noscript">Maze Lab 需要启用 JavaScript 才能运行迷宫和动画。</div>
+  </noscript>
+
+  <script src="algorithms.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
